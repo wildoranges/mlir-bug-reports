@@ -1,6 +1,6 @@
 # Mid-priority bugs
 
-30 bugs between the high- and the lower-priority lists. The tier follows the distinction pingshiyu drew in the
+29 bugs between the high- and the lower-priority lists. The tier follows the distinction pingshiyu drew in the
 campaign thread ([#13](https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/13)):
 the IR uses the dialects in the canonical way and the behaviour is clearly wrong, but the bug misses one of the
 high-priority criteria from [#8](https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/8).
@@ -54,7 +54,6 @@ Entries with an ID up to F115 were reproduced on `llvm-project` `main` `8445b527
 | F137 | convert-xegpu-to-xevm casts the converted result of a one-element xegpu.dpas_mx to VectorType, but the type converter turned it into a scalar (crash) | Conversion/XeGPUToXeVM | xegpu-sg-to-lane-distribute, convert-xegpu-to-xevm | crash | registered pass | hand-written | Also through the pass order of gpu-lower-to-xevm-pipeline (M = 1 subgroup dpas_mx). |
 | F140 | CallOpSignatureConversion rebuilds func.call from callee, types and operands only, dropping its arg_attrs and res_attrs | Func/Transforms | arith-emulate-wide-int | wrong result | registered pass | hand-written | Any pass that uses populateCallOpTypeConversionPattern drops call-site argument attributes. The call conversion is run by torch-mlir (backend type conversion), onnx-mlir (ONNX to Krnl) and IREE; no producer found that puts argument attributes on func.call before them. |
 | F149 | FoldAccOnDeviceOpConversion (acc-specialize-for-device) aborts on a non-constant acc.on_device when no device types are given, and builds arith.constant/arith.cmpi with non-signless device types (crash / invalid IR) | OpenACC/Transforms | acc-specialize-for-device | crash | registered pass | hand-written | Regression from #240227 (not in LLVM 23.1.3). |
-| F157 | CompositeExtractOp::fold aborts in CompositeType::getNumElements on a cooperative matrix (crash) | SPIRV/IR | canonicalize | crash | registered pass | hand-written |  |
 | F160 | ConvertLoad builds spirv.IAdd with i32 for i64 AccessChain indices (verifier error) | SPIRV/Transforms | spirv-unify-aliased-resource | invalid IR | registered pass | hand-written |  |
 | F162 | calculateBoundsOffset ignores element strides for non-array map sections (wrong section origin offset) | Target/LLVMIR | mlir-runner (OpenMP translation to LLVM IR) | wrong result | registered pass | hand-written |  |
 | F174 | StepOp::inferResultRanges leaves scalable results unset, folding scf.if to a wrong constant (miscompile) | Vector/IR | int-range-optimizations | wrong result | registered pass | hand-written | The linalg vectorizer emits scalable vector.step (Linalg/vectorization/extract.mlir); the missing range is in InferIntRangeInterface, so every integer-range user sees it. IREE runs integer-range optimization only in its GPU and SPIR-V pipelines, whose vectors are not scalable; no pipeline found that runs it on scalable code. |
