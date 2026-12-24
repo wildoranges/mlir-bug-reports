@@ -12,14 +12,14 @@
 `repro.mlir` doubles a vector `n` times. The loop value enters as `tensor<1xi32>` and is `tensor<?xi32>` inside the loop:
 ```mlir
 func.func @double_n_times(%n: tensor<i32>, %x: tensor<1xi32>) -> tensor<?xi32> {
-  %zero = "tosa.const"() <{values = dense<0> : tensor<i32>}> : () -> tensor<i32>
-  %0:2 = tosa.while_loop (%i = %zero, %v = %x) : (tensor<i32>, tensor<1xi32>) -> (tensor<i32>, tensor<?xi32>) {
-    %c = tosa.greater %n, %i : (tensor<i32>, tensor<i32>) -> tensor<i1>
+  %0:2 = tosa.while_loop (%i = %n, %v = %x) : (tensor<i32>, tensor<1xi32>) -> (tensor<i32>, tensor<?xi32>) {
+    %zero = "tosa.const"() <{values = dense<0> : tensor<i32>}> : () -> tensor<i32>
+    %c = tosa.greater %i, %zero : (tensor<i32>, tensor<i32>) -> tensor<i1>
     tosa.yield %c : tensor<i1>
   } do {
   ^bb0(%i: tensor<i32>, %v: tensor<?xi32>):
-    %one = "tosa.const"() <{values = dense<1> : tensor<i32>}> : () -> tensor<i32>
-    %next = tosa.add %i, %one : (tensor<i32>, tensor<i32>) -> tensor<i32>
+    %minus_one = "tosa.const"() <{values = dense<-1> : tensor<i32>}> : () -> tensor<i32>
+    %next = tosa.add %i, %minus_one : (tensor<i32>, tensor<i32>) -> tensor<i32>
     %twice = tosa.add %v, %v : (tensor<?xi32>, tensor<?xi32>) -> tensor<?xi32>
     tosa.yield %next, %twice : tensor<i32>, tensor<?xi32>
   }
@@ -33,7 +33,7 @@ $ mlir-opt repro.mlir --tosa-to-scf
 $ iree-compile --output-format=vm-bytecode --iree-hal-target-backends=llvm-cpu --iree-llvmcpu-target-cpu=generic repro.mlir -o repro.vmfb
 ```
 
-The input is valid: `tosa::WhileOp::verify` asks for compatible shapes, not for equal types. An upstream test has the same shape of loop: `@while_test` with `tensor<1xi32>` and `tensor<?xi32>` in `mlir/test/Dialect/Tosa/tosa-infer-shapes.mlir` fails in the same way, also after `--tosa-infer-shapes`.
+The input is valid: `tosa::WhileOp::verify` asks for compatible shapes, not for equal types. `--tosa-validate` accepts it too (after `--tosa-attach-target` with `specification_version=1.1.draft profiles=pro_int,pro_fp extensions=dynamic`). An upstream test has the same shape of loop: `@while_test` with `tensor<1xi32>` and `tensor<?xi32>` in `mlir/test/Dialect/Tosa/tosa-infer-shapes.mlir` fails in the same way, also after `--tosa-infer-shapes`. For the loop above, `--tosa-infer-shapes` before `--tosa-to-scf` avoids the error, because it makes the types equal.
 
 I ran the commands shown here and below on the commit above.
 
@@ -47,14 +47,14 @@ I ran the commands shown here and below on the commit above.
 $ mlir-opt repro.mlir -o /dev/null && echo verifies
 verifies
 $ mlir-opt repro.mlir --tosa-to-scf
-repro.mlir:3:10: error: 'scf.while' op along control flow edge from Operation scf.condition to Operation scf.while: successor operand type #1 'tensor<1xi32>' should match successor input type #1 'tensor<?xi32>'
+repro.mlir:2:10: error: 'scf.while' op along control flow edge from Operation scf.condition to Operation scf.while: successor operand type #1 'tensor<1xi32>' should match successor input type #1 'tensor<?xi32>'
 ```
 
 `iree-compile` stops at the same place, because `tosa-to-scf` runs early in its TOSA input pipeline, before any shape inference. With `tensor<1xi32>` everywhere it compiles:
 
 ```console
 $ iree-compile --output-format=vm-bytecode --iree-hal-target-backends=llvm-cpu --iree-llvmcpu-target-cpu=generic repro.mlir -o repro.vmfb
-repro.mlir:3:10: error: 'scf.while' op along control flow edge from Operation scf.condition to Operation scf.while: successor operand type #1 'tensor<1xi32>' should match successor input type #1 'tensor<?xi32>'
+repro.mlir:2:10: error: 'scf.while' op along control flow edge from Operation scf.condition to Operation scf.while: successor operand type #1 'tensor<1xi32>' should match successor input type #1 'tensor<?xi32>'
 ```
 
 ## Your commitment regarding this effort

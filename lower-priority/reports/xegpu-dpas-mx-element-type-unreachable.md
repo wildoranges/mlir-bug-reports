@@ -1,4 +1,4 @@
-> Draft, not filed. I do not plan to file it unless someone asks.
+> Draft, not filed. Fixed by PR #252932 (merged 2026-12-23), from reading the change; not run again. There is nothing left to file.
 
 # [fuzzer-found][mlir][XeGPU] DpasMxToXeVMPattern does not check element types: f64 operands reach llvm_unreachable in encodePrecision
 

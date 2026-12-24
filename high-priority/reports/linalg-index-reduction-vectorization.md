@@ -126,7 +126,7 @@ I am reporting this issue and do not currently plan to submit a fix PR. This is 
 
 - Fuzzing campaign summary: https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/8 (full list: https://github.com/wildoranges/mlir-bug-reports)
 - Deduplication check: searched open and closed `llvm/llvm-project` issues and PRs for `vectorizeLinalgIndex`, `linalg.index vectorize reduction`, `reduceIfNeeded vectorization`, `linalg.index vectorization`, `vectorization multi_reduction out of range` on 2026-12-22; no report of this bug found.
-- Related, different cause: #236866 (open; the combined value is a scalar defined outside the body) goes wrong in the same `reduceIfNeeded`. Its fix PRs #238302 and #252000 only broadcast scalars, so from reading them neither fixes the index case. #238302 also removes the "same shape" shortcut, so `silent.mlir` would then probably fail like `invalid.mlir` instead of giving wrong values. I have not built either PR.
+- Related, different cause: #236866 (closed 2026-12-23; the combined value is a scalar defined outside the body) goes wrong in the same `reduceIfNeeded`. Its fix PRs #238302 (merged 2026-12-23) and #252000 (open) only broadcast scalars, so from reading them neither fixes the index case. #238302 also removes the "same shape" shortcut, so `silent.mlir` would then probably fail like `invalid.mlir` instead of giving wrong values. I have not built either PR.
 
 ## AI Declaration
 

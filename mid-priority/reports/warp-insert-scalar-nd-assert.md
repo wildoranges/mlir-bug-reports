@@ -1,0 +1,103 @@
+> **Draft note (delete before filing).** F254, mid priority. Not filed. The maintainers asked to hold mid-priority bugs back until someone commits to triage them ([#16](https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/16), [#21](https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/21)).
+> Mid: a crash in a pattern set that an IREE production pass runs, on hand-written input. The IREE crash is new compared with the first finding.
+> The text was drafted with AI; read it and re-run the commands before filing, because the AI declaration below says that you did.
+
+# [fuzzer-found][mlir][vector][gpu] WarpOpInsert casts an inserted scalar to VectorType (assertion when a scalar vector.insert into a 2-D vector is distributed)
+
+## LLVM version and environment
+
+- Commit: `4c1d8c919dca9542fa703245445f8c8523a44d61` (2026-12-22)
+- Build: `RelWithDebInfo` with `LLVM_ENABLE_ASSERTIONS=ON`
+- Platform: `x86_64` Linux
+- IREE run: `d7527a5cff72` (assertions on)
+
+## Reproducer
+
+`repro.mlir`, from `@vector_insert_2d_distr_src` of `mlir/test/Dialect/Vector/vector-warp-distribute.mlir`, with a scalar instead of a vector:
+```mlir
+func.func @vector_insert_2d_distr_src(%laneid: index) -> (vector<4x3xf32>) {
+  %r = gpu.warp_execute_on_lane_0(%laneid)[32] -> (vector<4x3xf32>) {
+    %0 = "test.some_def"() : () -> (vector<4x96xf32>)
+    %s = "test.another_def"() : () -> (f32)
+    %1 = vector.insert %s, %0[2, 76] : f32 into vector<4x96xf32>
+    gpu.yield %1 : vector<4x96xf32>
+  }
+  return %r : vector<4x3xf32>
+}
+```
+
+`set.mlir`, for IREE:
+```mlir
+#layout = #hal.pipeline.layout<bindings = [#hal.pipeline.binding<storage_buffer>, #hal.pipeline.binding<storage_buffer>]>
+#info = #iree_codegen.translation_info<pipeline = #iree_codegen.no_pipeline workgroup_size = [32, 1, 1] subgroup_size = 32>
+func.func @set_one() attributes {translation_info = #info} {
+  %c0 = arith.constant 0 : index
+  %cst = arith.constant 0.0 : f32
+  %src = hal.interface.binding.subspan layout(#layout) binding(0) alignment(64) offset(%c0) : memref<1x96xf32>
+  %dst = hal.interface.binding.subspan layout(#layout) binding(1) alignment(64) offset(%c0) : memref<1x96xf32>
+  %v = vector.transfer_read %src[%c0, %c0], %cst {in_bounds = [true, true]} : memref<1x96xf32>, vector<1x96xf32>
+  %w = vector.insert %cst, %v[0, 76] : f32 into vector<1x96xf32>
+  vector.transfer_write %w, %dst[%c0, %c0] {in_bounds = [true, true]} : vector<1x96xf32>, memref<1x96xf32>
+  return
+}
+```
+
+I ran the commands shown here and below on the commit above.
+
+## Expected behaviour
+
+The pattern should fail to match, or distribute the scalar insert as the 1-D pattern does.
+
+## Actual behaviour
+
+```console
+$ mlir-opt repro.mlir -o /dev/null && echo verifies
+verifies
+$ mlir-opt repro.mlir --test-vector-warp-distribute=propagate-distribution --canonicalize
+mlir-opt: .../llvm/include/llvm/Support/Casting.h:561: decltype(auto) llvm::cast(const From &) [To = mlir::VectorType, From = mlir::Type]: Assertion `isa<To>(Val) && "cast<Ty>() argument of incompatible type!"' failed.
+...
+#11 ... (anonymous namespace)::WarpOpInsert::matchAndRewrite(mlir::gpu::WarpExecuteOnLane0Op, mlir::PatternRewriter&) const VectorDistribute.cpp:0:0
+```
+
+IREE's `iree-codegen-vector-reduction-to-gpu` hits the same assertion:
+
+```console
+$ iree-opt set.mlir --iree-gpu-test-target=gfx942 --pass-pipeline='builtin.module(func.func(iree-codegen-vector-reduction-to-gpu, cse))'
+iree-opt: .../third_party/llvm-project/llvm/include/llvm/Support/Casting.h:560: decltype(auto) llvm::cast(const From &) [To = mlir::VectorType, From = mlir::Type]: Assertion `isa<To>(Val) && "cast<Ty>() argument of incompatible type!"' failed.
+...
+#11 ... (anonymous namespace)::WarpOpInsert::matchAndRewrite(mlir::gpu::WarpExecuteOnLane0Op, mlir::PatternRewriter&) const VectorDistribute.cpp:0:0
+...
+#21 ... mlir::iree_compiler::(anonymous namespace)::VectorReductionToGPUPass::runOnOperation() VectorReductionToGPU.cpp:380:13
+```
+
+## Your commitment regarding this effort
+
+I am reporting this issue and do not currently plan to submit a fix PR. It is on the mid-priority list of my [MLIR fuzzing campaign](https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/8) (https://github.com/wildoranges/mlir-bug-reports/tree/main/mid-priority).
+
+## Related issues / fuzzing campaign
+
+- Fuzzing campaign summary: https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/8 (full list: https://github.com/wildoranges/mlir-bug-reports)
+- Deduplication check: searched open and closed `llvm/llvm-project` issues and PRs for `WarpOpInsert`, `warp_execute_on_lane_0 vector.insert`, `warp distribute vector.insert scalar`, `vector distribute insert crash` on 2026-12-22; no report of this bug found.
+
+## AI Declaration
+
+This testcase was generated by an automated MLIR testing tool that I am developing; some of its steps use AI, and AI was used to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
+
+## Analysis and possible fix (optional)
+
+<details>
+<summary> Click to expand ... </summary>
+
+**Verified observation:**
+
+`WarpOpInsertScalar` leaves destinations of rank greater than 1 to `WarpOpInsert`, which casts the inserted value's type without checking it:
+
+https://github.com/llvm/llvm-project/blob/4c1d8c919dca9542fa703245445f8c8523a44d61/mlir/lib/Dialect/Vector/Transforms/VectorDistribute.cpp#L1741-L1745
+
+https://github.com/llvm/llvm-project/blob/4c1d8c919dca9542fa703245445f8c8523a44d61/mlir/lib/Dialect/Vector/Transforms/VectorDistribute.cpp#L1872-L1874
+
+**Possible fix direction (hypothesis):**
+
+Return a match failure when the inserted value is a scalar.
+
+</details>
