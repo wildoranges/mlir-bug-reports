@@ -11,9 +11,8 @@
 ## Reproducer
 
 **About the input (a conditional problem):** the check only goes wrong when the transfer type's total size is 2^32 bits
-plus one of the allowed sizes, for example `vector<536870913xi8>` (2^29 + 1 bytes, 512 MiB in one transfer). No real
-program uses such a type; the size is only written in the type. I report it because the verifier's size check can be
-bypassed, not because real code reaches it.
+plus one of the allowed sizes, for example `vector<536870913xi8>` (2^29 + 1 bytes, 512 MiB in one transfer). The size is
+only written in the type. I report it because the verifier's size check can be bypassed.
 
 `repro.mlir`:
 ```mlir

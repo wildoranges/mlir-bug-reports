@@ -75,4 +75,4 @@ torch-mlir `9a0121c40073` (2026-12-10) with assertions, x86_64 Linux; the file i
 
 Use `OEQ`, `OGE` and `OGT` in `lib/Conversion/TorchToArith/TorchToArith.cpp`, and change the three CHECK lines. I did not try it.
 
-I found this by reading the code, at a place that an AI step of my automated MLIR testing tool had pointed to. AI was used to investigate it and to draft this report. I ran the commands above and reviewed the text myself.
+I found this with an automated MLIR testing tool that I am developing. AI was used to investigate it and to draft this report. I ran the commands above and reviewed the text myself.

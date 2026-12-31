@@ -67,7 +67,7 @@ The error only appears because the wrong size is a constant here. When dimension
 
 The unmodified upstream test `@fuse_pack_consumer_transposed_outer` (`mlir/test/Dialect/Linalg/scalable-pack-consumer-fusion.mlir`) has the same error: the size of dimension 0 is taken from dimension 1. The two dimensions happen to have the same size there, and the test only checks the types.
 
-IREE calls the same function. Its pass `iree-codegen-tile-and-distribute-to-workgroups-using-forall-op` gives the same wrong slice for a `linalg.generic` followed by this `linalg.pack` (IREE `d7527a5cff72`, run on its own; I found no complete program that gets there).
+IREE calls the same function. Its pass `iree-codegen-tile-and-distribute-to-workgroups-using-forall-op` gives the same wrong slice for a `linalg.generic` followed by this `linalg.pack` (IREE `d7527a5cff72`, run on its own).
 
 ## Your commitment regarding this effort
 

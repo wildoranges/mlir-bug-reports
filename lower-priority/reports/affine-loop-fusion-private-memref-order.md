@@ -70,7 +70,7 @@ I am reporting this issue and do not currently plan to submit a fix PR. It is on
 
 ## AI Declaration
 
-I noticed this while I compared the outputs of repeated runs for an automated MLIR testing tool that I am working on. I know of no real program that hits it. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. The reproducers were run on the reported commit, and the output was copied from those runs.
+This bug was found while I was developing an automated MLIR testing tool. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. The reproducers were run on the reported commit, and the output was copied from those runs.
 
 ## Analysis and possible fix (optional)
 

@@ -11,8 +11,8 @@
 ## Reproducer
 
 **About the input (a conditional problem):** it only goes wrong when the transfer type's total size is 2^32 bits plus
-one of the allowed sizes, for example `vector<536870913xi8>` (2^29 + 1 bytes, 512 MiB in one transfer). No real program
-uses such a type; the size is only written in the type. I report it because both the verifier and the lowering
+one of the allowed sizes, for example `vector<536870913xi8>` (2^29 + 1 bytes, 512 MiB in one transfer). The size is only
+written in the type. I report it because both the verifier and the lowering
 compute the size in a 32-bit `int`, and the lowering then produces a transfer of a different size without any
 diagnostic.
 

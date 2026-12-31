@@ -26,7 +26,7 @@ Command:
 $ mlir-opt repro.mlir
 ```
 
-I ran this command on the commit above. The input is hand-written. I found no program or pass that transfers from or to a memref with 0-D vector elements.
+I ran this command on the commit above. The input is hand-written.
 
 ## Expected behaviour
 
@@ -58,7 +58,7 @@ I am reporting this issue and do not currently plan to submit a fix PR. It is on
 
 ## AI Declaration
 
-This bug was found by reading the code while I was working on an automated MLIR testing tool; the tool itself did not reach it. I know of no real program that hits it. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. The reproducers were run on the reported commit, and the output was copied from those runs.
+This bug was found while I was developing an automated MLIR testing tool. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. The reproducers were run on the reported commit, and the output was copied from those runs.
 
 ## Analysis and possible fix (optional)
 

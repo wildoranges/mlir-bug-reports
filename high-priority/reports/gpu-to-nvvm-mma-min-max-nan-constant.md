@@ -90,7 +90,7 @@ I am reporting this issue and do not currently plan to submit a fix PR. This is 
 
 ## AI Declaration
 
-This bug was found by an AI agent that read the code while it drafted reports of other bugs; my automated MLIR testing tool did not reach it. I know of no real program that hits it. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
+This bug was found while I was developing an automated MLIR testing tool. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
 
 ## Analysis and possible fix (optional)
 

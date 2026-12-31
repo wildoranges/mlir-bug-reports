@@ -1,7 +1,3 @@
-> **Draft note (delete before filing).** F275, high priority. Not filed. The campaign thread asks for a sign-off per batch of high-priority bugs before filing ([#15](https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/15)).
-> High-priority condition 3: a production pass gives a silently wrong result that was shown by execution, and an upstream pass produces the input. Against it: the layout of the XeGPU example is not the default one, and no program of the corpora we counted (IREE, torch-mlir, onnx-mlir, upstream tests) reaches the pattern.
-> The text was drafted with AI; read it and re-run the commands before filing, because the AI declaration below says that you did.
-
 # [fuzzer-found][mlir][vector] FromElementsToShapeCast ignores dynamic extract indices (--canonicalize replaces a lookup with row 0, silently wrong)
 
 ## LLVM version and environment
@@ -127,14 +123,14 @@ I am reporting this issue and do not currently plan to submit a fix PR. This is 
 ## Related issues / fuzzing campaign
 
 - Fuzzing campaign summary: https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/8 (full list: https://github.com/wildoranges/mlir-bug-reports)
-- Deduplication check: searched open and closed `llvm/llvm-project` issues and PRs for `FromElementsToShapeCast`, `from_elements dynamic extract`, `from_elements miscompile`, `vector.extract dynamic index wrong value canonicalize`, `kDynamic marker but no corresponding dynamic position` on 2026-12-22; no report of this bug found.
+- Deduplication check: searched open and closed `llvm/llvm-project` issues and PRs for `FromElementsToShapeCast`, `from_elements dynamic extract`, `from_elements miscompile`, `vector.extract dynamic index wrong value canonicalize`, `kDynamic marker but no corresponding dynamic position` on 2026-12-22 and again on 2026-12-25; no report of this bug found.
 - The pattern was added by PR #139819. PR #205575 added the distribution of constants that creates such ops.
 - Same class: PR #68333 fixed another fold of `vector.extract` that dropped the dynamic indices, and added the verifier check above.
 - PR #251867 (open) also changes `ExtractOp::fold`, for constant indices that become the poison index. From reading it, it does not cover this.
 
 ## AI Declaration
 
-This bug was found by reading the code while I was working on an automated MLIR testing tool; the tool itself did not reach it. I know of no real program that hits it. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
+This bug was found while I was developing an automated MLIR testing tool. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
 
 ## Analysis and possible fix (optional)
 

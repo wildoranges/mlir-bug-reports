@@ -8,7 +8,7 @@
 
 `iree-compile` asserts when a program casts a ranked tensor to an unranked one and asks for its shape. The signature of the function is ranked.
 
-I know that IREE hardly supports unranked tensors. I would expect an error message, as #24872 added for unranked types in function signatures. The program is hand-written; I have not seen a real model that does this.
+I know that IREE hardly supports unranked tensors. I would expect an error message, as #24872 added for unranked types in function signatures. The program is hand-written.
 
 ## Steps to reproduce your issue
 

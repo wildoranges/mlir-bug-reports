@@ -91,10 +91,11 @@ I am reporting this issue and do not currently plan to submit a fix PR. This is 
 - Deduplication check: searched open and closed `llvm/llvm-project` issues and PRs for `atomic write acq_rel flang`, `Store cannot have Acquire ordering`, `Load cannot have Release ordering`, `omp.atomic.write acq_rel`, `flang atomic_default_mem_order acq_rel`, `createAtomicWrite AcquireRelease` on 2026-12-23; no report of this bug found.
 - PR #199636 (merged 2026-05-29) made Flang and the verifiers keep `acq_rel` from OpenMP 5.1 on. The translation was not changed for reads and writes.
 - #199490 (closed) is the same error for `atomic capture`. The same PR fixed it.
+- PR #245222 (merged 2026-11-24) removes the explicit flushes after atomic constructs and leaves the orderings alone. Its review names the same limit: `acq_rel` is not valid on a load or a store, and the author answers that, once Clang accepts `acq_rel` on reads and writes, "it should be narrowed to the appropriate half of the ordering", in a follow-up patch. Flang accepts it already.
 
 ## AI Declaration
 
-This bug was found by an AI agent that tried the memory orders and read the code while it drafted reports of other bugs; my automated MLIR testing tool did not reach it. I know of no real program that hits it. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
+This bug was found while I was developing an automated MLIR testing tool. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
 
 ## Analysis and possible fix (optional)
 

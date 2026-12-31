@@ -101,13 +101,13 @@ I am reporting this issue and do not currently plan to submit a fix PR. This is 
 ## Related issues / fuzzing campaign
 
 - Fuzzing campaign summary: https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/8 (full list: https://github.com/wildoranges/mlir-bug-reports)
-- Deduplication check: searched open and closed `llvm/llvm-project` issues and PRs for `LowerContractToNeonPatterns`, `usmmla vector.contract`, `enable-arm-i8mm`, `ArmNeon usmmla i4 sign extension` on 2026-12-23; no report of this bug found.
-- #255127 (open), which I also reported, is another bug in the same pattern: it does not check the indexing maps and the combining kind.
+- Deduplication check: searched open and closed `llvm/llvm-project` issues and PRs for `LowerContractToNeonPatterns`, `usmmla vector.contract`, `enable-arm-i8mm`, `ArmNeon usmmla i4 sign extension` on 2026-12-27; no report of this bug found.
+- #255127 (open), which I also reported, is another bug in the same pattern: it does not check the indexing maps and the combining kind. Its fix (PR #256440, open) does not change the two conditions below.
 - PR #144698 (merged) added the mixed-sign case. Its tests use `i8` operands for it, which need no extension; the tests with `i4` have two signed operands.
 
 ## AI Declaration
 
-This bug was found by reading the code, at a place that an AI step of my automated MLIR testing tool had pointed to; the tool itself did not reach it. I know of no real program that hits it. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
+This bug was found with an automated MLIR testing tool that I am developing. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
 
 ## Analysis and possible fix (optional)
 

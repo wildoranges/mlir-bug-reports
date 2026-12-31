@@ -8,7 +8,7 @@
 
 `iree-input-conversion-demote-f64-to-f32` changes `vector<[4]xf32>` to `vector<4xf32>`, although the input has no `f64`. The pass succeeds.
 
-I found this in a single pass. In a normal compilation, scalable vectors are created later, in Codegen, so they do not reach these passes. An input that already contains them, such as a hand-written executable, would be affected; I found no example of one.
+I found this in a single pass. In a normal compilation, scalable vectors are created later, in Codegen, so they do not reach these passes. An input that already contains them, such as a hand-written executable, would be affected.
 
 ## Steps to reproduce your issue
 

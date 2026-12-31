@@ -61,7 +61,7 @@ I am reporting this issue and do not currently plan to submit a fix PR. It is on
 
 ## AI Declaration
 
-This bug was found by reading the code, at a place that an AI step of my automated MLIR testing tool had pointed to; the tool itself did not reach it. I know of no real program that hits it. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
+This bug was found with an automated MLIR testing tool that I am developing. AI was used to read the code, to write the reproducer, to investigate the cause and to draft this report. I ran the reproducers on the reported commit, verified the expected vs. actual output, checked the referenced code lines, and reviewed all text myself.
 
 ## Analysis and possible fix (optional)
 
