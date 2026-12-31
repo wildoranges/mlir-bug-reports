@@ -1,6 +1,6 @@
 # Bugs in projects built on MLIR
 
-18 entries, F286–F289, F326, F327, F497, F499, F512, F602, F603, F604, F622, F623, F624, F625, F628, F652: 16 in IREE and 2 in torch-mlir. Two were fixed by someone else before a draft was written; 13 have drafts here, and 3 are held or already tracked upstream.
+18 entries, F286–F289, F326, F327, F497, F499, F512, F602, F603, F604, F622, F623, F624, F625, F628, F652: 16 in IREE and 2 in torch-mlir. Two were fixed by someone else before a draft was written; 12 have drafts here, and 4 are held or already tracked upstream.
 **Nothing here is filed**; when one is, its number goes in the last column. Each draft names the version it was checked on, and the source files were also compared with
 `main` on 2026-12-22 or 23; for F497, F499, F512 (2026-12-28) and F602, F603, F604, F622, F623, F624, F625, F628, F652 (2026-12-29) the commits to those files and upstream issues/PRs were checked on 2026-12-29.
 
@@ -10,7 +10,6 @@ policy), so each draft is read and re-run before it is filed.
 | F-ID | Draft | Goes to | As | Why | Filed |
 |---|---|---|---|---|---|
 | F289 | [torch-mlir/scalar-float-comparisons-nan.md](torch-mlir/scalar-float-comparisons-nan.md) | torch-mlir | issue | silently wrong result of `NonMaxSuppression` for boxes with zero area, without a NaN in the input; three CHECK lines have the present predicates |  |
-| F326 | [iree/issue-22717-comment.md](iree/issue-22717-comment.md) | iree #22717 (and a [comment](../upstream-comments/242196.md) on llvm-project PR #242196) | comment | cause of an open issue: a plain f16 matmul does not compile for the default Vulkan target; the llvm-project pull request converts its i8 case, but not the f16 one |  |
 | F288 | [iree/flow-canonicalization-unranked-tensor.md](iree/flow-canonicalization-unranked-tensor.md) | iree | issue | assertion; unranked tensors are hardly supported |  |
 | F287 | [iree/demote-types-drop-scalable-dims.md](iree/demote-types-drop-scalable-dims.md) | iree | issue | a normal compilation does not get there |  |
 | F497 | [iree/iree-vm-conversion-index-ops-rfft2d.md](iree/iree-vm-conversion-index-ops-rfft2d.md) | iree | issue | IREE does not convert the index dialect ops that tosa-to-linalg writes for tosa.rfft2d: iree-vm-conversion asserts when the height or width is dynamic, and static sizes do not compile for Vulkan, CUDA and ROCm; high priority |  |
@@ -27,6 +26,7 @@ policy), so each draft is read and re-run before it is filed.
 
 | F-ID | Project | Bug | Status |
 |---|---|---|---|
+| F326 | iree | Plain f16 matmul fails to compile for the default Vulkan target | Already tracked upstream in iree-org/iree#22717 (and related llvm-project PR #242196, which converts the i8 case but not f16). |
 | F604 | iree | iree-spirv-initial-vector-lowering unrolls vector-element memref transfer ops into invalid IR | Held until 2027-01-10: upstream LLVM RFC (discourse 93177) proposes rejecting vector.transfer_read/write on memrefs/tensors of vectors in the verifier, which would make this input invalid. No real compile reaches it and the failure is a clean verifier error. |
 | F622 | torch-mlir | convert-torch-to-linalg divides by zero (SIGFPE) on empty aten.view | Already fixed in open approved llvm/torch-mlir PR #4776 (waiting for maintainer merge; explicitly guards zero products in calculateSingleDynamicSize and statically empty views before getMultiplier). Do not file a separate issue. |
 | F625 | iree | IREE CUDA compilation asserts in setRootDefaultConfig when casting iree_codegen.ukernel.generic to PartitionableLoopsInterface | Reported upstream as iree-org/iree#19662 (open since 2025-01-10) with the exact same sample (ukernel_example.mlir), options, and assertion at KernelConfig.cpp:1853; a maintainer noted they no longer care much about this sample and may remove it. Still reproduces on IREE d7527a5cff72; do not file. |

@@ -1,6 +1,6 @@
 > Draft, not filed. I do not plan to file it unless someone asks. F309.
 > Lower because the result of the program does not change. Only hints are lost, `no_inline` and argument attributes, and `--convert-func-to-llvm` does not carry them over either. Nothing was found that sets `no_inline` on a `func.call`.
-> [F140](../../upstream-comments/127772.md) is the same class in the signature conversion of the `func` dialect.
+> F140 (tracked in PR #127772) is the same class in the signature conversion of the `func` dialect.
 
 # [fuzzer-found][mlir][memref] normalize-memrefs drops no_inline and arg_attrs of func.call, also when there is nothing to normalize
 

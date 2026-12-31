@@ -1,6 +1,6 @@
 > Draft, not filed. I do not plan to file it unless someone asks. F370.
 > Lower because the result of the program does not change. Only the request not to inline is lost, and argument and result attributes; `--convert-func-to-llvm` does not carry them over either (#225258). Nothing was found that sets `no_inline` on a `func.call`.
-> [F140](../../upstream-comments/127772.md) and [F309](normalize-memrefs-drops-call-attributes.md) are the same class at other places.
+> F140 (tracked in PR #127772) and [F309](normalize-memrefs-drops-call-attributes.md) are the same class at other places.
 
 # [fuzzer-found][mlir][sparse] sparse-tensor-codegen drops no_inline and other attributes of func.call, and --inline then inlines the call
 

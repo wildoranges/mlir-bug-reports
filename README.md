@@ -5,7 +5,7 @@ am developing, or by reading the code while working on it; some of the steps use
 
 There are 655 entries, F001–F655, for 653 distinct bugs: F109 is the same bug as F108, and F173 the same as F107.
 
-- [high-priority/](high-priority/README.md): 109 entries and 105 reports (F135 and F208 share one, and so do F302 and F303; F295 was fixed before it was written up, and F306 has only a comment draft). [STATUS.md](high-priority/STATUS.md) tracks their upstream issues and fixes, including reports of the same bug by other people; last checked 2026-12-29 (as of that date, 5 fixed upstream; 24 open issues, 14 of them with an open fix PR; 1 closed issue, F002, with one of its two cases left; 77 drafts not filed yet, one of them, F267, with an open fix PR by someone else).
+- [high-priority/](high-priority/README.md): 109 entries and 105 reports (F135 and F208 share one, and so do F302 and F303; F295 was fixed before it was written up, and F306 is already reported upstream as #237353). [STATUS.md](high-priority/STATUS.md) tracks their upstream issues and fixes, including reports of the same bug by other people; last checked 2026-12-29 (as of that date, 5 fixed upstream; 24 open issues, 14 of them with an open fix PR; 1 closed issue, F002, with one of its two cases left; 77 drafts not filed yet, one of them, F267, with an open fix PR by someone else).
 - [mid-priority/](mid-priority/README.md): 98 bugs that use the dialects in the canonical way and clearly misbehave in a
   pass real pipelines run, but for which I found no producer of the input. Not filed; see the handling note there.
 - [lower-priority/](lower-priority/README.md): the other 406, one line each, also as CSV, and 117 draft reports.

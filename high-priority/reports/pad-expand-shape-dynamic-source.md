@@ -1,7 +1,7 @@
 > **Draft note (delete before filing).** F305, high priority. Not filed. The campaign thread asks for a sign-off per batch of high-priority bugs before filing ([#15](https://discourse.llvm.org/t/seeking-advice-on-reporting-100-mlir-bugs-found-by-an-automated-testing-tool/92920/15)).
 > High priority because all three criteria hold: `linalg-fuse-elementwise-ops` is in `--sparsifier` and in the reference backend of torch-mlir, an existing pass produces the input (`--canonicalize`, also at the end of the lowering of torch-mlir), and the result is invalid IR. Condition 1 holds as well: `--sparsifier` rejects a valid program. Against it: the programs are hand-written and no real one was found, the failure is an error and not a silent miscompile, and a comment in the source calls the pass "used only for testing" and to be deprecated.
 > Do not say that IREE fails. Its pass `iree-dispatch-creation-bubble-up-expand-shapes` uses the same pattern and gives the same error in `iree-opt`, but `iree-compile` compiled the inputs that were tried, with and without `--iree-flow-enable-pad-handling`.
-> The open issue #237353 (F306) is another bug in the next lines of the same pattern. A comment for it is in [237353.md](../../upstream-comments/237353.md); link the two.
+> The open issue #237353 (F306) is another bug in the next lines of the same pattern; link the two when filing.
 > The text was drafted with AI; read it and re-run the commands before filing, because the AI declaration below says that you did.
 
 # [fuzzer-found][mlir][linalg] Moving tensor.expand_shape above tensor.pad keeps the static result shape when the source of the pad is dynamic (invalid IR in linalg-fuse-elementwise-ops and --sparsifier)
